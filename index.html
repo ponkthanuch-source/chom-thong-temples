@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>แผนที่วัดอำเภอจอมทอง | เชียงใหม่</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--green:#245b48;--gold:#c69a42;--paper:#fbf8f0}*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Thai',sans-serif;background:var(--paper);color:#26332d}.hero{padding:25px max(18px,calc((100% - 1180px)/2));background:linear-gradient(120deg,#173f35,#39735a);color:white}.hero h1{margin:0 0 6px;font-size:clamp(23px,4vw,36px)}.hero p{margin:0;opacity:.9}.wrap{max-width:1180px;margin:auto;padding:18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.toolbar input{flex:1;min-width:210px;padding:12px;border:1px solid #d7d0c1;border-radius:10px;font:inherit}.toolbar button{border:0;background:var(--green);color:white;padding:11px 15px;border-radius:10px;font:inherit;cursor:pointer}#map{height: min(66vh,650px);min-height:390px;border-radius:14px;border:1px solid #ddd5c5;z-index:1}.layout{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}.panel{background:white;border:1px solid #e7e0d3;border-radius:14px;padding:15px}.panel h2{margin:0 0 10px;font-size:19px}.temple{padding:12px 0;border-top:1px solid #eee8dd}.temple:first-of-type{border-top:0}.temple b{display:block}.temple small{color:#66736b}.temple a{color:#24634d;text-decoration:none;font-size:14px;margin-right:10px}.note{font-size:13px;color:#6d756f;line-height:1.55;margin-top:12px}.leaflet-popup-content{font-family:system-ui,'Noto Sans Thai',sans-serif;line-height:1.55}.leaflet-popup-content a{color:#24634d}@media(max-width:800px){.layout{grid-template-columns:1fr}#map{height:55vh;min-height:360px}}
+</style></head><body>
+<header class="hero"><h1>แผนที่วัดอำเภอจอมทอง</h1><p>จังหวัดเชียงใหม่ · แผนที่ค้นหาวัดและจุดสำคัญทางพุทธศาสนา</p></header>
+<main class="wrap"><div class="toolbar"><input id="q" placeholder="ค้นหาชื่อวัด เช่น วัดพระธาตุศรีจอมทอง"><button id="all">แสดงวัดทั้งหมด</button><button id="loc">ตำแหน่งของฉัน</button></div>
+<div class="layout"><section><div id="map"></div><p class="note">แผนที่ใช้ข้อมูลแผนที่ OpenStreetMap และตำแหน่งจากบริการค้นหาสถานที่สาธารณะ พิกัดบางแห่งอาจคลาดเคลื่อน โปรดตรวจสอบเส้นทางก่อนเดินทาง</p></section>
+<aside class="panel"><h2>วัดและสถานที่ที่คัดเลือก</h2><div id="list"></div><p class="note">ภาพถ่าย: กด “ดูภาพ” เพื่อเปิดภาพของสถานที่จาก Google Images เนื่องจากยังไม่ได้รับชุดภาพถ่ายที่ยืนยันว่าเป็นภาพของแต่ละวัดโดยตรง.</p></aside></div>
+<p class="note">จัดทำเพื่อเผยแพร่ข้อมูลวัฒนธรรมท้องถิ่น · หากพบตำแหน่งหรือชื่อวัดไม่ถูกต้อง สามารถแจ้งเพื่อปรับปรุงได้</p></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const places=[
+{name:'วัดพระธาตุศรีจอมทองวรวิหาร',sub:'ต.บ้านหลวง · พระอารามหลวงและสถานที่ประดิษฐานพระบรมธาตุ',q:'วัดพระธาตุศรีจอมทองวรวิหาร จอมทอง เชียงใหม่'},
+{name:'วัดพระพุทธบาทสองรอย',sub:'ต.บ้านหลวง · สถานที่ประดิษฐานรอยพระพุทธบาทสองรอย',q:'วัดพระพุทธบาทสองรอย จอมทอง เชียงใหม่'},
+{name:'อาศรมพรหมธาดาพุทธสถาน',sub:'ต.ดอยแก้ว · สถานที่ปฏิบัติธรรม',q:'อาศรมพรหมธาดาพุทธสถาน จอมทอง เชียงใหม่'},
+{name:'วัดเทพเจติยาจารย์',sub:'ต.บ้านหลวง · วัดและสถานปฏิบัติธรรม',q:'วัดเทพเจติยาจารย์ จอมทอง เชียงใหม่'},
+{name:'วัดดอยแก้ว',sub:'ต.ดอยแก้ว · วัดชุมชน',q:'วัดดอยแก้ว จอมทอง เชียงใหม่'},
+{name:'วัดน้ำต้อง',sub:'ต.ข่วงเปา · วัดชุมชน',q:'วัดน้ำต้อง จอมทอง เชียงใหม่'},
+{name:'วัดน้ำตกแม่กลาง',sub:'ต.บ้านหลวง · วัดใกล้เส้นทางน้ำตกแม่กลาง',q:'วัดน้ำตกแม่กลาง จอมทอง เชียงใหม่'},
+{name:'สำนักปฏิบัติธรรมถ้ำตอง',sub:'ต.บ้านแปะ · สำนักปฏิบัติธรรมและถ้ำธรรมชาติ',q:'สำนักปฏิบัติธรรมถ้ำตอง จอมทอง เชียงใหม่'},
+{name:'วัดโมคคัลลาน',sub:'ต.สบเตี๊ยะ · วัดที่มีประติมากรรมกลางแจ้ง',q:'วัดโมคคัลลาน จอมทอง เชียงใหม่'},
+{name:'วัดข่วงเปา',sub:'ต.ข่วงเปา · วัดชุมชน',q:'วัดข่วงเปา จอมทอง เชียงใหม่'}
+];
+const map=L.map('map').setView([18.4205,98.6724],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const markers=[];const list=document.getElementById('list');
+function addCard(p){const el=document.createElement('div');el.className='temple';el.innerHTML='<b>'+p.name+'</b><small>'+p.sub+'</small><div><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q)+'">นำทาง / ดูแผนที่</a><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.q+' ภาพ')+'">ดูภาพ</a></div>';list.appendChild(el)}
+places.forEach(p=>{addCard(p);const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(p.q);fetch(url).then(r=>r.json()).then(rows=>{if(!rows.length)return;const lat=+rows[0].lat,lon=+rows[0].lon;const m=L.marker([lat,lon]).addTo(map).bindPopup('<b>'+p.name+'</b><br>'+p.sub+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">เปิดนำทาง</a> · <a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.q+' ภาพ')+'">ดูภาพ</a>');markers.push({p,m});}).catch(()=>{});});
+document.getElementById('all').onclick=()=>map.setView([18.4205,98.6724],12);
+document.getElementById('q').addEventListener('input',e=>{const s=e.target.value.trim().toLowerCase();document.querySelectorAll('.temple').forEach(x=>x.style.display=x.innerText.toLowerCase().includes(s)?'block':'none');markers.forEach(({p,m})=>{if(p.name.toLowerCase().includes(s))m.openPopup()})});
+document.getElementById('loc').onclick=()=>{if(!navigator.geolocation){alert('เบราว์เซอร์ไม่รองรับตำแหน่ง');return}navigator.geolocation.getCurrentPosition(pos=>map.setView([pos.coords.latitude,pos.coords.longitude],14),()=>alert('ไม่สามารถอ่านตำแหน่งได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง'))};
+</script></body></html>
